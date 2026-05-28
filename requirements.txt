@@ -1,0 +1,3 @@
+aiohttp>=3.9
+browser-cookie3>=0.19
+PyYAML>=6.0

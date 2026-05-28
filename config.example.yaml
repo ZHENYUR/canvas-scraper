@@ -1,0 +1,26 @@
+# =============================================================================
+# Canvas Scraper Config — copy to config.yaml and edit
+# =============================================================================
+# Works with any Canvas LMS instance. Just change base_url.
+#
+# Examples:
+#   UniMelb:  canvas.lms.unimelb.edu.au
+#   Sydney:   canvas.sydney.edu.au
+#   UNSW:     moodle.telt.unsw.edu.au  (Moodle, not Canvas — skip)
+#   ANU:      anu.instructure.com
+#   Monash:   lms.monash.edu          (Moodle — skip)
+#   Generic:  yourschool.instructure.com
+# -----------------------------------------------------------------------------
+
+base_url: canvas.lms.unimelb.edu.au
+
+# Optional: Canvas Personal Access Token (preferred if available)
+# Generate at: <base_url>/profile/settings → "+ New Access Token"
+# token: 1234~AbCdEfGh...
+
+# Optional: Filter courses (regex, case-insensitive, matches course code + name)
+# course_filter: "COMP3002[0-9]"
+
+# Optional: Filter modules (regex, case-insensitive)
+# Useful when course has Tutorials / Projects / Lectures separate modules
+# module_filter: "lecture|week|syllabus"

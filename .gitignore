@@ -1,0 +1,21 @@
+# User-specific config (may contain personal filters, tokens)
+config.yaml
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Output
+output/
+*.pdf
+*.pptx
+manifest.json
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
