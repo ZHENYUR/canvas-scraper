@@ -153,6 +153,23 @@ If you try another and it works (or doesn't), open an issue.
 
 ---
 
+## Post-processing: filename cleanup
+
+Canvas filenames are messy (`week04-alphabeta.pdf`, `2026-WK7-DNS-Mail-RPC.pdf`,
+`COMP30027-13-ClassifierCombination_v2026.pdf`, …). After downloading,
+`examples/rename_unimelb_2026_s1.py` shows one approach to normalising them
+into a consistent `W{NN}_{Topic}.pdf` / `Lec_{Topic}.pdf` scheme.
+
+```bash
+python examples/rename_unimelb_2026_s1.py --root ./slides             # dry-run
+python examples/rename_unimelb_2026_s1.py --root ./slides --apply     # execute
+```
+
+Treat it as a template — copy and edit `AI_MAP`, `ML_MAP`, and `cs_rename()`
+to match your subjects. It detects collisions before doing anything.
+
+---
+
 ## Limitations
 
 - Files behind quizzes or embedded LTI tools aren't reachable via the API.
