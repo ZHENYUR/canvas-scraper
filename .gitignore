@@ -19,3 +19,8 @@ manifest.json
 .idea/
 .vscode/
 *.swp
+
+# scraper run logs
+*.log
+recordings/
+manifest.jsonl

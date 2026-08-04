@@ -139,10 +139,16 @@ class CanvasScraper:
     # ------------ Discovery ------------
 
     async def list_courses(self, session):
-        return await self._api(
-            session,
-            '/api/v1/courses?enrollment_state=active&per_page=100'
-        )
+        courses, seen = [], set()
+        for state in ('active', 'completed'):
+            for c in await self._api(
+                session,
+                f'/api/v1/courses?enrollment_state={state}&per_page=100'
+            ):
+                if isinstance(c, dict) and c.get('id') not in seen:
+                    seen.add(c['id'])
+                    courses.append(c)
+        return courses
 
     async def list_modules(self, session, course_id):
         return await self._api(

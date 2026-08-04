@@ -170,11 +170,59 @@ to match your subjects. It detects collisions before doing anything.
 
 ---
 
+## Lecture recordings: `echo360_scraper.py`
+
+Canvas exposes lecture capture as an embedded LTI tool, so the recordings never
+appear in the Files API and `canvas_scraper.py` cannot see them. `echo360_scraper.py`
+talks to Echo360 directly instead, reusing the same browser-session trick.
+
+```bash
+python echo360_scraper.py --dry-run                    # list + size estimate
+python echo360_scraper.py --output ./recordings        # download everything
+python echo360_scraper.py --section "COMP30024"        # one subject
+python echo360_scraper.py --quality sd                 # ~4x smaller
+```
+
+| Flag | Effect |
+|---|---|
+| `--host HOST` | Echo360 hostname (default `echo360.net.au`; also `.org`, `.org.uk`, `.ca`) |
+| `--output DIR` | Where to write (default `./recordings`) |
+| `--quality hd\|sd` | `hd` = 720p, `sd` = 360p (roughly a quarter of the bytes) |
+| `--streams both\|primary\|secondary` | `primary` = lecturer camera, `secondary` = screen/slides |
+| `--section REGEX` | Restrict to sections whose name matches |
+| `--dry-run` | List lessons and estimate total size |
+
+Each lesson lands in `{SECTION}/{NNN}_{date}_{title}/`, with a `manifest.jsonl`
+logging every file.
+
+**Two streams per lesson.** Echo360 records the lecturer and the projected
+screen separately. `secondary` (the screen) is usually the one worth keeping;
+`--streams secondary` roughly halves the download.
+
+**Size.** Budget ~0.5 GB per lesson at HD with both streams. A full degree's
+worth of recordings runs into the hundreds of gigabytes — check `--dry-run`
+first.
+
+**Resume.** Existing files whose size matches the manifest are skipped, so
+re-running the same command continues where it stopped. The media manifest for
+each lesson is re-fetched immediately before download, which refreshes the
+short-lived CloudFront signing cookies — that is what lets multi-hour runs
+survive.
+
+**Keep the machine awake.** On macOS, tie a `caffeinate` assertion to the
+download so it releases itself when the run finishes:
+
+```bash
+python echo360_scraper.py --output ./recordings & caffeinate -i -m -w $!
+```
+
+---
+
 ## Limitations
 
-- Files behind quizzes or embedded LTI tools aren't reachable via the API.
-- Video lectures (Echo360, Kaltura, Panopto) aren't downloaded — those use
-  separate streaming services with DRM.
+- Files behind quizzes or embedded LTI tools aren't reachable via the Canvas API
+  — that's what `echo360_scraper.py` is for, at least for lecture capture.
+- Kaltura and Panopto recordings aren't supported.
 - Rate limit: default 5 concurrent connections. Bump with `--concurrent`,
   but be respectful — Canvas does throttle.
 
