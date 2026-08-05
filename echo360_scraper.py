@@ -180,6 +180,12 @@ def main():
                         encoding="utf-8")
 
     stats = {"ok": 0, "skip": 0, "fail": 0}
+    # Counted separately from failures: a scheduled slot with no recording
+    # (public holiday, capture never ran, lecturer pulled an unedited take) is
+    # not an error, but it must not be invisible either — otherwise a run that
+    # silently missed lessons still reports fail=0.
+    lessons_seen = lessons_with_media = 0
+    no_media = []
     total_bytes = 0
     started = time.time()
 
@@ -202,6 +208,7 @@ def main():
                 continue
             date = (lesson.get("timing") or {}).get("start", "")[:10]
             title = safe(lesson.get("displayName") or lesson.get("name") or f"lesson{n}", 50)
+            lessons_seen += 1
 
             try:
                 media = api(opener, base, f"/lesson/{lesson_id}/media")["data"]
@@ -217,7 +224,10 @@ def main():
                 if current:
                     break
             if not current:
+                no_media.append(f"{name} [{n}] {date} {title}")
+                print(f"  [{n}] {title} — no media available", flush=True)
                 continue
+            lessons_with_media += 1
 
             targets = []
             if args.streams in ("both", "primary"):
@@ -261,10 +271,27 @@ def main():
     elapsed = time.time() - started
     if args.dry_run:
         print(f"\nWould download ~{total_bytes / 1e9:.0f} GB")
-    else:
-        manifest.close()
-        print(f"\nDone: ok={stats['ok']} skip={stats['skip']} fail={stats['fail']} "
-              f"— {total_bytes / 1e9:.1f} GB in {elapsed / 3600:.1f}h")
+        if no_media:
+            print(f"{len(no_media)} scheduled lessons have no recording:")
+            for line in no_media:
+                print(f"  {line}")
+        return
+
+    manifest.close()
+    # Lead with lesson coverage, not file counts. A run can finish with
+    # fail=0 and still be missing lessons, which is the failure mode that
+    # actually matters when you are archiving a degree.
+    print(f"\nLessons: {lessons_with_media}/{lessons_seen} had recordings")
+    print(f"Files:   ok={stats['ok']} skip={stats['skip']} fail={stats['fail']} "
+          f"— {total_bytes / 1e9:.1f} GB in {elapsed / 3600:.1f}h")
+    if no_media:
+        print(f"\n{len(no_media)} scheduled lessons had no recording "
+              f"(public holidays, captures that never ran, withdrawn takes):")
+        for line in no_media:
+            print(f"  {line}")
+    if stats["fail"]:
+        print(f"\n{stats['fail']} files failed. Re-run the same command to "
+              f"retry them; completed files are skipped.")
 
 
 if __name__ == "__main__":
